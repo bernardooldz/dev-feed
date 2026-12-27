@@ -15,6 +15,8 @@ export interface ButtonBaseProps {
   styleSheet?: StyleSheet;
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   'aria-label'?: string;
+  'aria-expanded'?: boolean;
+  'aria-haspopup'?: 'menu' | 'listbox' | 'dialog' | 'true' | 'false';
   title?: string;
 }
 

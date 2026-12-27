@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Box from '@src/components/Box/Box';
 import Button from '@src/components/Button/Button';
@@ -23,6 +23,30 @@ export default function Menu({
   const theme = useTheme();
   const { isDark, toggleTheme } = useThemeMode();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <Box
@@ -38,6 +62,7 @@ export default function Menu({
         borderBottom: `1px solid ${theme.surface.border}`,
       }}
     >
+      <div ref={menuContainerRef} style={{ width: '100%' }}>
       <Box
         tag="nav"
         styleSheet={{
@@ -148,6 +173,8 @@ export default function Menu({
           <Button.Base
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
             title="Menu"
             styleSheet={{
               width: '34px',
@@ -266,6 +293,7 @@ export default function Menu({
           )}
         </AnimatePresence>
       </Box>
+      </div>
     </Box>
   );
 }

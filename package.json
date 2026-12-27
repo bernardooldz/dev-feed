@@ -4,6 +4,9 @@
   "description": "Perfil e timeline de desenvolvedor inspirado no X (Twitter), construído em Next.js, TypeScript e Styled-Components com integração à API do GitHub via ISR.",
   "author": "Bernardo Diniz <https://github.com/bernardooldz>",
   "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "next start",
     "dev": "next dev",

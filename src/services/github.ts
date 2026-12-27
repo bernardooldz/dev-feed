@@ -19,20 +19,9 @@ export interface GitHubRepoSummary {
   pushedAt: string;
 }
 
-export interface GitHubActivityItem {
-  id: string;
-  type: string;
-  repoName: string;
-  repoUrl: string;
-  title: string;
-  detail: string;
-  createdAt: string;
-}
-
 export interface GitHubProfileData {
   user: GitHubUserSummary | null;
   repos: GitHubRepoSummary[];
-  activity: GitHubActivityItem[];
   fetchedAt: string;
 }
 
@@ -58,25 +47,16 @@ interface RawGitHubRepo {
   fork: boolean;
 }
 
-interface RawGitHubEvent {
-  id: string;
-  type: string;
-  created_at: string;
-  repo: { name: string };
-  payload?: {
-    commits?: Array<{ message: string }>;
-    ref_type?: string;
-    ref?: string;
-    action?: string;
-    pull_request?: { title: string; html_url: string };
-  };
-}
-
 const GITHUB_API = 'https://api.github.com';
+const REQUEST_TIMEOUT_MS = 5000;
 
 async function fetchJson<T>(url: string): Promise<T | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
     const response = await fetch(url, {
+      signal: controller.signal,
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'bernardooldz-dev-feed',
@@ -86,72 +66,15 @@ async function fetchJson<T>(url: string): Promise<T | null> {
     return (await response.json()) as T;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
-}
-
-function mapEventToActivity(event: RawGitHubEvent): GitHubActivityItem | null {
-  const repoFull = event.repo?.name || '';
-  const shortRepo = repoFull.includes('/') ? repoFull.split('/')[1] : repoFull;
-  const repoUrl = `https://github.com/${repoFull}`;
-
-  if (event.type === 'PushEvent') {
-    const commits = event.payload?.commits || [];
-    const lastMessage = commits[commits.length - 1]?.message?.split('\n')[0];
-    return {
-      id: event.id,
-      type: 'Push',
-      repoName: shortRepo,
-      repoUrl,
-      title: `Push em ${shortRepo}`,
-      detail: lastMessage || `${commits.length || 1} commit(s) enviados para o repositório.`,
-      createdAt: event.created_at,
-    };
-  }
-
-  if (event.type === 'CreateEvent' && event.payload?.ref_type === 'repository') {
-    return {
-      id: event.id,
-      type: 'Novo repo',
-      repoName: shortRepo,
-      repoUrl,
-      title: `Criou o repositório ${shortRepo}`,
-      detail: 'Novo projeto público publicado no GitHub.',
-      createdAt: event.created_at,
-    };
-  }
-
-  if (event.type === 'PullRequestEvent' && event.payload?.pull_request) {
-    return {
-      id: event.id,
-      type: 'PR',
-      repoName: shortRepo,
-      repoUrl: event.payload.pull_request.html_url || repoUrl,
-      title: `Pull Request em ${shortRepo}`,
-      detail: event.payload.pull_request.title,
-      createdAt: event.created_at,
-    };
-  }
-
-  if (event.type === 'WatchEvent') {
-    return {
-      id: event.id,
-      type: 'Star',
-      repoName: repoFull,
-      repoUrl,
-      title: `Favoritou ${repoFull}`,
-      detail: 'Repositório marcado com estrela no GitHub.',
-      createdAt: event.created_at,
-    };
-  }
-
-  return null;
 }
 
 export async function fetchGitHubProfileData(username: string): Promise<GitHubProfileData> {
-  const [rawUser, rawRepos, rawEvents] = await Promise.all([
+  const [rawUser, rawRepos] = await Promise.all([
     fetchJson<RawGitHubUser>(`${GITHUB_API}/users/${username}`),
     fetchJson<RawGitHubRepo[]>(`${GITHUB_API}/users/${username}/repos?sort=pushed&per_page=30`),
-    fetchJson<RawGitHubEvent[]>(`${GITHUB_API}/users/${username}/events/public?per_page=15`),
   ]);
 
   const user: GitHubUserSummary | null = rawUser
@@ -179,15 +102,9 @@ export async function fetchGitHubProfileData(username: string): Promise<GitHubPr
       pushedAt: repo.pushed_at,
     }));
 
-  const activity: GitHubActivityItem[] = (rawEvents || [])
-    .map(mapEventToActivity)
-    .filter((item): item is GitHubActivityItem => item !== null)
-    .slice(0, 6);
-
   return {
     user,
     repos,
-    activity,
     fetchedAt: new Date().toISOString(),
   };
 }

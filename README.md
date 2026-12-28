@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://dev-feed-bernardoldz.vercel.app"><strong>Acessar em produção →</strong></a>
+  <a href="https://dev-feed-bernardoldz.vercel.app" target="_blank" rel="noopener noreferrer"><strong>Acessar em produção →</strong></a>
 </p>
 
 <p align="center">
@@ -83,14 +83,14 @@ npm run build      # build de produção com ISR
 <table>
   <tr>
     <td>
-      <a href="https://github.com/bernardooldz">
+      <a href="https://github.com/bernardooldz" target="_blank" rel="noopener noreferrer">
         <img src="https://avatars.githubusercontent.com/u/180605125?v=4" width="68" alt="Bernardo Diniz" />
       </a>
     </td>
     <td>
       <strong>Bernardo Diniz</strong><br />
       Software Engineer · Next.js / TypeScript / Laravel / PHP / AWS<br />
-      <a href="https://www.linkedin.com/in/bernardo-diniz-/">LinkedIn</a> · <a href="https://github.com/bernardooldz">GitHub</a> · <a href="https://dev-feed-bernardoldz.vercel.app">dev-feed</a>
+      <a href="https://www.linkedin.com/in/bernardo-diniz-/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://github.com/bernardooldz" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://dev-feed-bernardoldz.vercel.app" target="_blank" rel="noopener noreferrer">dev-feed</a>
     </td>
   </tr>
 </table>

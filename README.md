@@ -1,62 +1,96 @@
-# dev-feed
+<p align="center">
+  <img src="./docs/banner.svg" alt="dev-feed — Perfil e timeline de desenvolvedor inspirado no X" width="100%" />
+</p>
 
-Perfil e timeline de desenvolvedor inspirado na interface do **X (Twitter)**, construído com **Next.js**, **TypeScript** e **Styled-Components**, evoluído a partir da arquitetura de componentes front-end do curso de Next.js Fullstack da Alura.
+<h1 align="center">dev-feed</h1>
 
-## Funcionalidades
+<p align="center">
+  <strong>Perfil e timeline de desenvolvedor inspirado no X (Twitter).</strong><br />
+  Design System próprio, modo Lights Out com acento Azul Celeste, animações com Framer Motion e dados dinâmicos da API do GitHub via ISR.
+</p>
 
-- **Interface estilo X (Twitter)**: coluna central de `600px`, barra superior sticky com blur, capa 3:1 com avatar sobreposto, botões em pílula e abas interativas (`Trajetória`, `Projetos`, `Stack`, `Sobre`).
-- **Integração com a API do GitHub (ISR)**: busca seguidores, repositórios públicos, linguagens, estrelas e datas de atualização via `getStaticProps` com `revalidate: 3600` (e fallback automático caso a API esteja indisponível).
-- **Light Mode & Lights Out Dark Mode**: alternância no topo com detecção de `prefers-color-scheme` e persistência em `localStorage`, com acentos em Azul Celeste (`#005CA9` / `#1D9BF0`).
-- **Mini Design System próprio** em `src/components/` (`Box`, `Button`, `Icon`, `Image`, `Link`, `Text`) usando `@skynexui/responsive_stylesheet`.
+<p align="center">
+  <a href="https://dev-feed-bernardoldz.vercel.app"><strong>Acessar em produção →</strong></a>
+</p>
 
-## Tecnologias
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-12-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-4.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Styled_Components-5-DB7093?style=for-the-badge&logo=styledcomponents&logoColor=white" alt="Styled Components" />
+  <img src="https://img.shields.io/badge/Framer_Motion-11-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
+  <img src="https://img.shields.io/badge/GitHub_API-ISR-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub API" />
+  <img src="https://img.shields.io/badge/License-MIT-1D9BF0?style=for-the-badge" alt="Licença MIT" />
+</p>
 
-- [Next.js](https://nextjs.org/) (Pages Router + ISR)
-- [React 18](https://react.dev/) & [TypeScript](https://www.typescriptlang.org/)
-- [Styled-Components](https://styled-components.com/)
-- [GitHub REST API](https://docs.github.com/en/rest)
+---
+
+## Sobre o projeto
+
+O **dev-feed** nasceu da base de arquitetura de componentes front-end do curso de Next.js Fullstack da Alura e foi evoluído para um hub pessoal no formato de timeline do **X (Twitter)**.
+
+- **Layout inspirado no X**: coluna central de `600px`, barra superior fixa com blur, capa 3:1 com avatar sobreposto, botões em pílula e 4 abas interativas (**Trajetória**, **Projetos**, **Stack** e **Sobre**).
+- **Integração com a API do GitHub (ISR)**: busca seguidores, repositórios públicos, linguagens, estrelas e datas de atualização via `getStaticProps` com `revalidate: 3600`, timeout de segurança (`5s`) e fallback automático para os dados locais.
+- **Light Mode & Lights Out Dark Mode**: alternância no topo com detecção de `prefers-color-scheme`, persistência em `localStorage` e acentos em Azul Celeste (`#005CA9` / `#1D9BF0`).
+- **Micro-animações com Framer Motion**: indicador deslizante entre abas (`layoutId`), transições suaves, scroll-reveal nos posts (`whileInView`) e respeito a `prefers-reduced-motion`.
+- **SEO & Segurança**: Open Graph, Twitter Card e security headers HTTP configurados em `next.config.js`.
+
+---
 
 ## Estrutura do projeto
 
 ```text
+docs/
+└── banner.svg        # Capa do repositório
 pages/
-├── _app.tsx          # ThemeProvider, GlobalStyle e metadados padrão
+├── _app.tsx          # ThemeProvider, MotionConfig, GlobalStyle e Open Graph
 ├── _document.tsx     # SSR de styled-components, fontes e favicons
 ├── index.tsx         # Página inicial com getStaticProps (ISR + GitHub API)
-└── sobre.tsx         # Página Sobre mim e stack detalhada
+└── sobre.tsx         # Rota dedicada Sobre
+public/
+├── favicon.*         # Ícones vetorial, ICO e apple-touch-icon (b.)
+└── posts/            # Fotos reais da trajetória e projetos
 src/
 ├── components/       # Mini Design System (Box, Button, Icon, Image, Link, Text)
 ├── data/
-│   └── profile.ts    # Dados de perfil, projetos em destaque e fallback
+│   └── profile.ts    # Dados do perfil, trajetória cronológica e projetos em destaque
 ├── screens/
 │   └── HomeScreen/   # Composição de Background, Menu, Feed e Footer
 ├── services/
-│   └── github.ts     # Cliente tipado da API pública do GitHub
+│   └── github.ts     # Cliente tipado da API pública do GitHub com timeout
 └── theme/            # Tokens Light / Lights Out Dark e ThemeProvider
 ```
 
-## Como rodar localmente
+---
+
+## Rodando localmente
 
 ```bash
-# 1. Instalar as dependências
-yarn install
-# ou: npm install --legacy-peer-deps
-
-# 2. Subir o servidor de desenvolvimento
-yarn dev
-# ou: npm run dev
-
-# 3. Validar tipagem e build de produção
-npm run typecheck
-npm run build
+git clone https://github.com/bernardooldz/dev-feed.git
+cd dev-feed
+npm install
+npm run dev        # app em http://localhost:3000
+npm run typecheck  # validação TypeScript
+npm run build      # build de produção com ISR
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000).
-
-## Autor
-
-**Bernardo Diniz** — [GitHub](https://github.com/bernardooldz) · [LinkedIn](https://www.linkedin.com/in/bernardo-diniz-/)
+> O projeto inclui `.npmrc` com `legacy-peer-deps=true` e `engines.node = "22.x"` para garantir instalação e build consistentes em qualquer ambiente (incluindo Vercel).
 
 ---
 
-> Base de arquitetura de componentes originada no curso **Next.js Fullstack** da Alura e expandida com interface inspirada no X, tema escuro Lights Out e dados dinâmicos da API do GitHub.
+## Autor
+
+<table>
+  <tr>
+    <td>
+      <a href="https://github.com/bernardooldz">
+        <img src="https://avatars.githubusercontent.com/u/180605125?v=4" width="68" alt="Bernardo Diniz" />
+      </a>
+    </td>
+    <td>
+      <strong>Bernardo Diniz</strong><br />
+      Software Engineer · Next.js / TypeScript / Laravel / PHP / AWS<br />
+      <a href="https://www.linkedin.com/in/bernardo-diniz-/">LinkedIn</a> · <a href="https://github.com/bernardooldz">GitHub</a> · <a href="https://dev-feed-bernardoldz.vercel.app">dev-feed</a>
+    </td>
+  </tr>
+</table>

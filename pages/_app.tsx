@@ -20,6 +20,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:site_name" content="dev-feed" />
+        <meta property="og:url" content="https://dev-feed-bernardoldz.vercel.app" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={profile.shortBio} />
         <meta property="og:image" content={profile.avatarUrl} />
